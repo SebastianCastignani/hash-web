@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Generador de hash</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="container">
+        <h1>Generador de hash</h1>
+        <p class="subtitle">Sube un archivo para obtener su hash SHA-256</p>
+
+        <div class="upload-form">
+            <input type="file" id="fileInput" />
+            <button id="hashBtn" class="submit-btn">Calcular hash</button>
+        </div>
+
+        <div id="result" class="result" hidden>
+            <p><strong>Archivo:</strong> <span id="filename"></span></p>
+            <p><strong>Tamaño:</strong> <span id="filesize"></span></p>
+            <p><strong>Hash SHA-256:</strong></p>
+            <pre id="hashOutput"></pre>
+        </div>
+
+        <div id="loading" class="loading" hidden>Calculando hash…</div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
