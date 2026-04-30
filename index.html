@@ -1,30 +1,184 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Generador de hash</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>hash-web</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <main class="container">
-        <h1>Generador de hash</h1>
-        <p class="subtitle">Sube un archivo para obtener su hash SHA-256</p>
-
-        <div class="upload-form">
-            <input type="file" id="fileInput" />
-            <button id="hashBtn" class="submit-btn">Calcular hash</button>
+    <!-- Cabecera -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo-section">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4"></path>
+                </svg>
+                <h1 class="site-title">Convertidor de Archivos a Hash</h1>
+            </div>
+            <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema">
+                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
         </div>
+    </header>
 
-        <div id="result" class="result" hidden>
-            <p><strong>Archivo:</strong> <span id="filename"></span></p>
-            <p><strong>Tamaño:</strong> <span id="filesize"></span></p>
-            <p><strong>Hash SHA-256:</strong></p>
-            <pre id="hashOutput"></pre>
-        </div>
+    <!-- Contenido Principal -->
+    <main class="main-content">
+        <!-- Sección de Privacidad -->
+        <section class="privacy-notice">
+            <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v4"></path>
+                <circle cx="12" cy="16" r="1"></circle>
+            </svg>
+            <div class="privacy-text">
+                <strong>🔒 Privacidad Total</strong>
+                <p>El cálculo del hash se realiza localmente en tu navegador. Tu archivo NUNCA sale de tu dispositivo ni se sube a ningún servidor.</p>
+            </div>
+        </section>
 
-        <div id="loading" class="loading" hidden>Calculando hash…</div>
+        <!-- Convertidor de Hash -->
+        <section class="converter-section">
+            <div class="upload-card">
+                <div class="upload-area" id="uploadArea">
+                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <p class="upload-text"><strong>Arrastra tu archivo aquí</strong></p>
+                    <p class="upload-subtext">o haz clic para seleccionar</p>
+                    <p class="upload-status" id="uploadStatus" aria-live="polite"></p>
+                    <input 
+                        type="file" 
+                        id="fileInput" 
+                        class="file-input" 
+                        aria-label="Seleccionar archivo para calcular hash"
+                    />
+                </div>
+
+                <!-- Área de Resultados -->
+                <div class="results-area" id="resultsArea" style="display: none;">
+                    <div class="file-info">
+                        <p class="info-label">Archivo:</p>
+                        <p class="file-name" id="fileName"></p>
+                        <p class="info-label">Tamaño:</p>
+                        <p class="file-size" id="fileSize"></p>
+                    </div>
+
+                    <div class="hash-container">
+                        <p class="info-label">SHA-256:</p>
+                        <div class="hash-box">
+                            <code class="hash-value" id="hashValue"></code>
+                            <button class="copy-btn" id="copyBtn" aria-label="Copiar hash">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="copy-feedback" id="copyFeedback">✓ ¡Copiado!</p>
+                    </div>
+                </div>
+
+                <!-- Botón Calcular -->
+                <button class="btn-calculate" id="calculateBtn" disabled>
+                    <span class="btn-text">Calcular Hash</span>
+                    <svg class="spinner" viewBox="0 0 50 50">
+                        <circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- Secciones Informativas -->
+        <section class="info-sections">
+            <!-- ¿Qué es un Hash? -->
+            <article class="info-card">
+                <div class="info-header">
+                    <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    <h2>¿Qué es un Hash?</h2>
+                </div>
+                <p class="info-description">
+                    Un <strong>hash</strong> es una "huella digital única" para cualquier archivo digital. Es el resultado de aplicar un algoritmo matemático a los datos del archivo que produce siempre la misma cadena de caracteres si el archivo es idéntico. Si ni siquiera un bit del archivo cambia, el hash será completamente diferente.
+                </p>
+            </article>
+
+            <!-- ¿Para qué sirve? -->
+            <article class="info-card">
+                <div class="info-header">
+                    <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 11l3 3L22 4"></path>
+                        <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <h2>¿Para qué sirve?</h2>
+                </div>
+                <p class="info-description">
+                    El hash se utiliza para <strong>verificar la integridad</strong> de un archivo. Es especialmente útil en contextos legales y forenses para demostrar que un documento:
+                </p>
+                <ul class="info-list">
+                    <li>No ha sido alterado desde su creación</li>
+                    <li>Es exactamente el mismo que se compartió originalmente</li>
+                    <li>Tiene una cadena de custodia verificable</li>
+                </ul>
+            </article>
+
+            <!-- SHA-256 -->
+            <article class="info-card">
+                <div class="info-header">
+                    <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"></path>
+                    </svg>
+                    <h2>¿Qué algoritmo usa esta herramienta?</h2>
+                </div>
+                <p class="info-description">
+                    Esta herramienta utiliza <strong>SHA-256</strong> (Secure Hash Algorithm 256-bit), el estándar actual en criptografía forense y legal. Produce una cadena de exactamente <strong>64 caracteres hexadecimales</strong> que es:
+                </p>
+                <ul class="info-list">
+                    <li><strong>Única:</strong> Prácticamente imposible encontrar dos archivos con el mismo hash</li>
+                    <li><strong>Irreversible:</strong> No se puede obtener el archivo original a partir del hash</li>
+                    <li><strong>Estándar Legal:</strong> Aceptado en procedimientos judicales y forenses</li>
+                    <li><strong>Rápida:</strong> Se calcula al instante sin necesidad de servidores</li>
+                </ul>
+            </article>
+        </section>
+
+        <!-- Sección de Video -->
+        <section class="video-section">
+            <h2 class="video-title">Aprende más sobre Hashes</h2>
+            <p class="video-subtitle">Recomiendo ver el siguiente video para aprender más sobre hashing:</p>
+            <div class="video-info">
+                <p><strong>Video:</strong> <a href="https://www.youtube.com/watch?v=lP_pbygY3PA" target="_blank" rel="noopener noreferrer">¿Qué es el HASH? ¿Cómo se genera el HASH? - Alberto Lopez TECH TIPS</a></p>
+                <p>Haz clic en el enlace para ver el video en YouTube</p>
+            </div>
+        </section>
     </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Diseñado por Sebastian Castignani</p>
+    </footer>
 
     <script src="script.js"></script>
 </body>
